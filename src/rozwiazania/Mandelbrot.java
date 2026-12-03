@@ -1,12 +1,20 @@
 package rozwiazania;
 
 import javax.imageio.ImageIO;
-import java.awt.*;
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.io.PrintWriter;
 
 public class Mandelbrot {
+
+    // Domyślne parametry zbioru Mandelbrota
+    private static final double MIN_REAL = -2.1;
+    private static final double MAX_REAL = 0.6;
+    private static final double MIN_IMAG = -1.2;
+    private static final double MAX_IMAG = 1.2;
+    private static final int MAX_ITERATIONS = 200;
 
     // Funkcja sprawdzająca po ilu iteracjach przekroczymy warunek |z| > 2
     public static int mandelbrotIterations(double cRel, double cImag, int maxIterations){
@@ -68,7 +76,16 @@ public class Mandelbrot {
 
                 int intensity = (int) (255 * (1-t));
 
-                Color color = new Color(intensity,intensity,intensity);
+                Color color;
+
+                if (iterations == maxIterations) {
+                    color = Color.BLACK;
+                } else {
+                    color = Color.getHSBColor(
+                            (float) (0.61 + 9 * t),
+                            0.55f,
+                            0.75f);
+                }
 
                 image.setRGB(w, h, color.getRGB());
 
@@ -77,18 +94,64 @@ public class Mandelbrot {
         return image;
     }
 
+    public static double measureAverageTime(int size, int repetitions){
+
+        long totalTime = 0;
+
+        for(int i=0; i < repetitions; i++){
+            long img_start_time = System.nanoTime();
+            generateImage(size, size, MIN_REAL, MAX_REAL, MIN_IMAG, MAX_IMAG, MAX_ITERATIONS);
+            long img_end_time = System.nanoTime();
+            long time_img = img_end_time - img_start_time;
+            totalTime += time_img;
+        }
+
+        return (double) totalTime / repetitions / 1e9;
+    }
+
     public static void main(String[] args) throws IOException {
+
+        // Przykładowy obraz
         BufferedImage image = generateImage(
                 1024, 1024,
-                -2.1, 0.6,
-                -1.2, 1.2,
-                200);
+                MIN_REAL, MAX_REAL,
+                MIN_IMAG, MAX_IMAG,
+                MAX_ITERATIONS);
 
-        File file = new File("mandelbrot.png");
-        try {
-            ImageIO.write(image, "png", file);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        ImageIO.write(image, "png", new File("mandelbrot.png"));
+
+        // Test
+        int[] sizes = {32, 64, 128, 256, 512, 1024, 2048, 4096, 8192};
+        int repetitions = 20;
+
+        // Kumpel Chat zaproponował rozgrzewkę Javy przed właściwymi pomiarami
+        for (int i = 0; i < 20; i++) {
+
+            generateImage(
+                    512, 512,
+                    MIN_REAL, MAX_REAL,
+                    MIN_IMAG, MAX_IMAG,
+                    MAX_ITERATIONS);
         }
+
+        try (PrintWriter writer = new PrintWriter("eskperyment.csv")) {
+
+            writer.println("size,pixels,average_time_s");
+            for(int size:sizes){
+
+                long pixels = (long) size * size;
+                double averageTime = measureAverageTime(size,repetitions);
+
+                // Wyświetlenie wyniku w konsoli
+                System.out.println(
+                        size + " x " + size + ": "
+                                + averageTime + " s");
+
+                writer.println(size + "," + pixels + "," + averageTime);
+                writer.flush();
+
+            }
+        }
+
     }
 }
