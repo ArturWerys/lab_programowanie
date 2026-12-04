@@ -56,7 +56,7 @@ public class Mandelbrot {
        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 
         // Korzystając z ciągu arytmetycznego obliczam odległości między kolejnymi pikselami
-        // (dla liczb zespolonych, bo one nie id&#x105; jak piksele 0,1,2,...)
+        // (dla liczb zespolonych, bo one nie idą taką numeracją jak piksele 0,1,2,...)
 
         double stepReal = (maxReal - minReal) / (width-1);
         double stepImag = (maxImag - minImag) / (height-1);
@@ -73,8 +73,6 @@ public class Mandelbrot {
                 int iterations = mandelbrotIterations(cReal, cImag, maxIterations);
 
                 double t = (double) iterations/maxIterations;
-
-                int intensity = (int) (255 * (1-t));
 
                 Color color;
 
@@ -134,7 +132,7 @@ public class Mandelbrot {
                     MAX_ITERATIONS);
         }
 
-        try (PrintWriter writer = new PrintWriter("eskperyment.csv")) {
+        try (PrintWriter writer = new PrintWriter("mandelbrot.csv")) {
 
             writer.println("size,pixels,average_time_s");
             for(int size:sizes){
